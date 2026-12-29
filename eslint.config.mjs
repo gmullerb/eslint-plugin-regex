@@ -18,6 +18,8 @@ export default defineConfig([
     ignores: [
       '**/build/**',
       '**/tests/e2e/case-*.*',
+      'public/**',
+      '.gitlab-ci-local/**',
     ]
   },
   {

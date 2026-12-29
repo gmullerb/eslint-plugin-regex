@@ -1,0 +1,9 @@
+GIT_CONFIG_COUNT: "2"
+
+# Prevents Git's "detected dubious ownership in repository" error when `root` reads files owned by your host user.
+GIT_CONFIG_KEY_0: "safe.directory"
+GIT_CONFIG_VALUE_0: "*"
+
+# Redirect remote GitLab URLs to the read-only mounted cwd (`/dummy_repo`).
+GIT_CONFIG_KEY_1: "url./dummy_repo.insteadOf"
+GIT_CONFIG_VALUE_1: "https://gitlab.com"

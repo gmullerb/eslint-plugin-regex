@@ -1,5 +1,28 @@
 # ESLint Plugin Regex Change Log
 
+## 1.12.0 - August 2026
+
+New features:
+
+- Add optional `suggestions` per pattern so consumers can offer manual ESLint quick fixes alongside or instead of `replacement` autofix, supporting multiple alternatives, string values and objects with optional custom descriptions
+  - Reuse the replacement-function builder so suggestion functions share captured values, full match, and `$` capture access; preserve original text when a suggestion function fails or returns non-string
+  - Mark the rule `hasSuggestions: true` and extend schema validation so ESLint tooling and config validation recognize suggestions
+- Align tests with the new `suggestions` array API across unit tests, flat-config E2E tests, and legacy E2E tests
+  - Add coverage for string, function, captured, multiple, combined, fallback, and non-autofix suggestion behavior
+- Set up local pipeline execution using `gitlab-ci-local`, a read-only repository mount and Git URL redirection to validate CI jobs before pushing
+
+Updates and improvements:
+
+- Extend JSDoc typings to cover rule internals, report descriptors, fixers, replacements, and suggestions
+- Correct minimum supported ESLint version to `>=5.0.0`
+- Improve legacy ESLint validation by isolating legacy dependencies and targeting ESLint 5.x as the supported baseline
+  - Move the legacy ESLint alias out of root dependencies and add an isolated `tests/e2e/legacy` manifest/lockfile targeting `npm:eslint@^5.0.0` to validate the minimum supported line
+- Rename some scripts to colon-style names, add `git:push`, and `prepush` for local CI validation
+- Update Documentation for suggestions, compatibility, jko tasks, and pre-push validation
+  - Document that suggestions require ESLint 6.7.0+ while core remains compatible with 5.0.0+
+
+- Closes #22, Suggest suggestions
+
 ## 1.11.0 - August 2026
 
 - Migrate from legacy ESLint config to flat config (ESLint v10+)

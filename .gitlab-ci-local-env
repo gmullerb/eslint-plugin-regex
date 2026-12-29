@@ -1,0 +1,1 @@
+VOLUME=./:/dummy_repo:ro

@@ -24,7 +24,7 @@ __________________
     "node" : ">=6.0.0"
   },
   "devDependencies": {
-    "eslint": ">=4.0.0",
+    "eslint": ">=5.0.0",
     "eslint-plugin-regex": "1.10.0",
 ```
 
@@ -74,6 +74,9 @@ Detailed configuration:
           "regex": "invalidRegex1",
           "replacement": "newValue"
         }, {
+          "regex": "invalidRegex2",
+          "suggestions": ["suggestedValue1", "suggestedValue2"]
+        }, {
           "id": "regexIdN",
           "message": "errorMessageN",
           "regex": "invalidRegexN",
@@ -107,6 +110,7 @@ Detailed configuration:
 Files will be checked for:
 
 * The absence of `invalidRegex1` but if found it will be replaced with `newValue`.
+* The absence of `invalidRegex2` but if found `suggestedValue1` and `suggestedValue2` will be offered as ESLint suggestions.
 * The absence of `invalidRegexN` only in files with name not matching `ignoreFilesRegexN`, but if found `errorMessageN` will be shown.
 * The presence of `requiredRegex1` only in files with name matching `inspectFilesRegex1`, but if not found `errorMessage1` will be shown.
 * The presence of `requiredRegexN` only in files with name matching `inspectFilesRegexA` and not matching `ignoreFilesRegexZ`.
@@ -130,7 +134,7 @@ Each rule defines a set of patterns:
 
 ### 📏 `regex/invalid`
 
-This rule checks that specified patterns are not found in files, i.e. **Invalid patterns**.
+This rule checks that specified patterns are not found in files, i.e. **Invalid patterns**. It supports automatic fixes (`replacement`) and ESLint suggestions (`suggestions`).
 
 ✏ Example of **incorrect** code for this rule:
 
@@ -257,6 +261,17 @@ It is specified by an `object`, with the following fields:
       * It must return a `string` value, if not, return value will be ignored.
       * Its definition must be only the body of the function.
   * One must be defined, either the `string` or `function`.
+* `suggestions` for `regex/invalid` [2]: [OPTIONAL]
+  * An array with one or more suggestions, allowing multiple suggestions to be offered for the same pattern:
+    * A `string` used to suggest a replacement for the **invalid** found pattern, or
+    * An `object` that establish how the **invalid** found pattern will be suggested to be replaced:
+      * `replacement`: used to suggest a replacement for the **invalid** found pattern:
+        * A `string` used as the suggested replacement, or
+        * An `object` with a `function` field used to build the suggested replacement.
+          * It will receive 3 parameters: `text`, `captured` and `$`, that can be used as desired.
+          * It must return a `string` value, if not, return value will be ignored.
+          * Its definition must be only the body of the function.
+      * `message`: An optional `string` describing the suggestion to be shown.
 * `id`: An optional `string` representing the **Pattern Id**. [OPTIONAL]
 * `message`: An optional `string` specifying the **Message to be shown when an error happens** (invalid `regex` is found or required `regex` is not found). [OPTIONAL]
 * `files`: An optional `object` specifying which files to analyze: [OPTIONAL]
@@ -269,6 +284,7 @@ It is specified by an `object`, with the following fields:
   "regex": "regex",
   "flags": "isu",
   "replacement": "replacementString",
+  "suggestions": ["suggestionString1", "suggestionStringN"],
   "message": "errorMessage",
   "files": {
     "ignore": "ignoreFilesRegex",
@@ -281,7 +297,8 @@ It is specified by an `object`, with the following fields:
 > * When `ignore` and `inspect` are present, `ignore` takes precedence.
 > * Global ignore file pattern, takes precedence over `files` patterns.
 >
-> [1] In order to fix issues `eslint` must be run with `--fix` option.
+> [1] In order to fix issues `eslint` must be run with `--fix` option.  
+> [2] ESLint suggestions are only supported in ESLint 6.7.0 and above. Suggestions are not applied automatically, they are offered as ESLint suggestions (e.g. Quick Fix in editors/IDEs), and can be used alongside `replacement`. `eslint-plugin-regex` remains compatible with ESLint 5.0.0 and above.
 
 Using `message` is pretty useful since it will give a better understanding to the developer when an error happens:
 
@@ -321,6 +338,53 @@ or
 /path/to/some.js
  34:25  error  Invalid regular expression /someRegex/gm found  regex/invalid
 ```
+
+##### Suggestions for the *invalid* found pattern
+
+> ESLint suggestions require ESLint 6.7.0 or above. `eslint-plugin-regex` remains compatible with ESLint 5.0.0 and above; on ESLint versions below 6.7.0 use `replacement` instead of `suggestions`.
+
+`replacement` defines an automatic fix, while `suggestions` defines ESLint suggestions for the invalid found pattern. Suggestions are not applied with `--fix`; they are shown by ESLint and can be applied manually from an editor/IDE.
+
+`suggestions` accepts either a `string` shorthand or a detailed `object` with a `replacement` (a `string` or an `object` with a `function`) and an optional `message` to describe each suggestion, always defined as an array, allowing more than one suggestion for the same pattern:
+
+```json
+{
+  "regex": "invalid",
+  "suggestions": ["valid", "otherValid"]
+}
+```
+
+or using functions and custom descriptions:
+
+```json
+{
+  "regex": "\\serror(\\w*)\\s",
+  "suggestions": [{
+    "replacement": {
+      "function": "return captured[0]"
+    },
+    "message": "Remove the error prefix"
+  }, {
+    "replacement": {
+      "function": "return text.trim()"
+    },
+    "message": "Only trim the error"
+  }, {
+    "replacement": "error",
+    "message": "Use the literal error value"
+  }]
+}
+```
+
+then, given:
+
+`example.js`
+
+```javascript
+const exception = " error19 "
+```
+
+ESLint will suggest replacing the invalid pattern with `19` or with `error19` (trimmed), allowing more than one suggestion for the same invalid pattern. Suggestions can be combined with `replacement`, in which case the rule provides both an automatic fix and suggestions.
 
 ##### Definition of the Function used to replace the *invalid* found pattern
 
@@ -1286,7 +1350,8 @@ __________________
 
 ## Prerequisites
 
-* [`"eslint": ">=4.0.0"`](https://www.npmjs.com/package/eslint).
+* [`"eslint": ">=5.0.0"`](https://www.npmjs.com/package/eslint).
+  * ESLint suggestions (`suggestions`) require ESLint 6.7.0 or above; the rest of `eslint-plugin-regex` supports ESLint 5.0.0 and above.
 
 ## License
 

@@ -1,0 +1,5 @@
+{
+  "devDependencies": {
+    "eslint-legacy": "npm:eslint@^5.0.0"
+  }
+}

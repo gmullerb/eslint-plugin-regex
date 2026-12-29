@@ -9,6 +9,9 @@ only-one:
   script:
     - npm install
     - npm install -g jko
+    - cd tests/e2e/legacy/
+    - npm install
+    - cd ../../../
     - jko lint
     - jko test
   coverage: '/Branches.*?(\d+(?:\.\d+)?)%/'

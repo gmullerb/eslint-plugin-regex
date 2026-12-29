@@ -872,6 +872,184 @@ const shouldReplaceWithFunctionWith$CapturedWithoutReturnUsingCommaOperator = {
   output: 'var z = 1\nvar x = "di"'
 }
 
+const shouldSuggest = {
+  name: 'should suggest invalid pattern replacement text',
+  code: 'var z = 1\nvar x = "invalid"',
+  filename: 'some.js',
+  options: [
+    [{
+      regex: 'invalid',
+      suggestions: ['valid']
+    }]
+  ],
+  errors: [{
+    message: 'Invalid regular expression /invalid/gm found',
+    line: 2,
+    column: 10,
+    suggestions: [{
+      desc: 'Replace with "valid"',
+      output: 'var z = 1\nvar x = "valid"'
+    }]
+  }]
+}
+
+const shouldSuggestWithFunction = {
+  name: 'should suggest invalid pattern replacement using function',
+  code: 'var z = 1\nvar x = "invalid"',
+  filename: 'some.js',
+  options: [
+    [{
+      regex: 'invalid',
+      suggestions: [{
+        replacement: {
+          function: 'return "valid"'
+        }
+      }]
+    }]
+  ],
+  errors: [{
+    message: 'Invalid regular expression /invalid/gm found',
+    line: 2,
+    column: 10,
+    suggestions: [{
+      desc: 'Replace with suggested value',
+      output: 'var z = 1\nvar x = "valid"'
+    }]
+  }]
+}
+
+const shouldSuggestWithCaptured = {
+  name: 'should suggest invalid pattern replacement using captured values',
+  code: 'var z = 1\nvar x = "invalid"',
+  filename: 'some.js',
+  options: [
+    [{
+      regex: 'inval(\\w*)',
+      message: 'don`t use inval',
+      suggestions: [{
+        replacement: {
+          function: 'return captured[0]'
+        }
+      }]
+    }]
+  ],
+  errors: [{
+    message: 'don`t use inval',
+    line: 2,
+    column: 10,
+    suggestions: [{
+      desc: 'Replace with suggested value',
+      output: 'var z = 1\nvar x = "id"'
+    }]
+  }]
+}
+
+const shouldSuggestWithStaticReplacementAndMessage = {
+  name: 'should suggest invalid pattern replacement with custom message',
+  code: 'var z = 1\nvar x = "invalid"',
+  filename: 'some.js',
+  options: [
+    [{
+      regex: 'invalid',
+      suggestions: [{
+        replacement: 'valid',
+        message: 'Consider this alternative'
+      }]
+    }]
+  ],
+  errors: [{
+    message: 'Invalid regular expression /invalid/gm found',
+    line: 2,
+    column: 10,
+    suggestions: [{
+      desc: 'Consider this alternative',
+      output: 'var z = 1\nvar x = "valid"'
+    }]
+  }]
+}
+
+const shouldSuggestWithStaticReplacementWithoutMessage = {
+  name: 'should suggest invalid pattern replacement without custom message',
+  code: 'var z = 1\nvar x = "invalid"',
+  filename: 'some.js',
+  options: [
+    [{
+      regex: 'invalid',
+      suggestions: [{
+        replacement: 'valid'
+      }]
+    }]
+  ],
+  errors: [{
+    message: 'Invalid regular expression /invalid/gm found',
+    line: 2,
+    column: 10,
+    suggestions: [{
+      desc: 'Replace with suggested value',
+      output: 'var z = 1\nvar x = "valid"'
+    }]
+  }]
+}
+
+const shouldReplaceAndSuggest = {
+  name: 'should replace invalid pattern and provide a suggestion',
+  code: 'var z = 1\nvar x = "invalid"',
+  filename: 'some.js',
+  options: [
+    [{
+      regex: 'invalid',
+      replacement: 'fixed',
+      suggestions: ['suggested']
+    }]
+  ],
+  errors: [{
+    message: 'Invalid regular expression /invalid/gm found',
+    line: 2,
+    column: 10,
+    suggestions: [{
+      desc: 'Replace with "suggested"',
+      output: 'var z = 1\nvar x = "suggested"'
+    }]
+  }],
+  output: 'var z = 1\nvar x = "fixed"'
+}
+
+const shouldSuggestMultiple = {
+  name: 'should suggest multiple invalid pattern replacements',
+  code: 'var z = 1\nvar x = "invalid"',
+  filename: 'some.js',
+  options: [
+    [{
+      regex: 'invalid',
+      suggestions: ['valid', {
+        replacement: {
+          function: 'text.toUpperCase()'
+        }
+      }, {
+        replacement: {
+          function: 'return $[0].slice(0, 3)'
+        },
+        message: 'Use a shorter value'
+      }]
+    }]
+  ],
+  errors: [{
+    message: 'Invalid regular expression /invalid/gm found',
+    line: 2,
+    column: 10,
+    suggestions: [{
+      desc: 'Replace with "valid"',
+      output: 'var z = 1\nvar x = "valid"'
+    }, {
+      desc: 'Replace with suggested value',
+      output: 'var z = 1\nvar x = "INVALID"'
+    }, {
+      desc: 'Use a shorter value',
+      output: 'var z = 1\nvar x = "inv"'
+    }]
+  }]
+}
+
 
 describe('Invalid Regex Rule - Detailed definition', () => {
   const ruleTester = new RuleTester({ languageOptions: { ecmaVersion: 2019 }})
@@ -927,7 +1105,14 @@ describe('Invalid Regex Rule - Detailed definition', () => {
         shouldReplaceWithFunctionWith$Text,
         shouldReplaceWithFunctionWith$TextWithoutReturn,
         shouldReplaceWithFunctionWith$Captured,
-        shouldReplaceWithFunctionWith$CapturedWithoutReturnUsingCommaOperator
+        shouldReplaceWithFunctionWith$CapturedWithoutReturnUsingCommaOperator,
+        shouldSuggest,
+        shouldSuggestWithFunction,
+        shouldSuggestWithCaptured,
+        shouldSuggestMultiple,
+        shouldSuggestWithStaticReplacementAndMessage,
+        shouldSuggestWithStaticReplacementWithoutMessage,
+        shouldReplaceAndSuggest
       ]
     }
   )

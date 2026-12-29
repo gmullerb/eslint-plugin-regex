@@ -2,6 +2,8 @@
 .gradle/
 build/
 node_modules/
+public/
+.gitlab-ci-local/
 # Files
 *.tgz
 *.log
